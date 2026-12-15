@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-kyosai-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiKyosai",
+  "ontologySha256": "a8c50a0ecd64bc5e57d0c3d6b1afe1ced18394dad68f7c9bd33468b5c47f82cf",
+  "ontologyMetadataSha256": "75a11132d656fb6cc412912d3f8c8d9c3fe5a3d36b1ce02e9bb3781367bd99e0",
+  "sdkTreeSha256": "f276a8f0ecd43df3be35f3196e5716ccc4efd1580341db7eb28a6589e25fb449",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "de11ae59ec5c84714377dabe7ec50c2453f1a74bbc28bb8efda788779276aae1"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "1ca6ece43af9aa9f8c1f8072bbba58597527663f2849316a8370fc63711a3568"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "eae3f221d589411fb6129ef142cccc8f0af3b5dc8aa28b26541846937eaccc67"
+    },
+    {
+      "path": "sdk/ontology/actions/draftPayoutRequest.ts",
+      "sha256": "4ce6030c831637d32aadad1ea895f61e0029cbe89c98ffd010195c999757b581"
+    },
+    {
+      "path": "sdk/ontology/actions/evaluateMurakumoGate.ts",
+      "sha256": "3975e84d99261eda97aaf5ccf31a228e5ea2396cd6dc09cc429f405eae461344"
+    },
+    {
+      "path": "sdk/ontology/actions/ratifyPayoutDraft.ts",
+      "sha256": "dada4324f5e5e73426d346ec3409b7e9069cd9868dd221bbb575055e18516ce4"
+    },
+    {
+      "path": "sdk/ontology/actions/registerKyosaiMember.ts",
+      "sha256": "d54055a54fffeb578bd55eeb9151b0edd9d4e68759aef2b7977f73477c99a70f"
+    },
+    {
+      "path": "sdk/ontology/actions/validateContribution.ts",
+      "sha256": "dabd2fe1a21c4c1bf13a331a86ff88a4f0085c4e2c02dcd121504f2045ca0216"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "1a2786e793b39d73562955ed48bd6585dfdcab8752a799b7a0c500ec64010a6d"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "577bcc03f822b2d6a44830b21f1707becdd1937e1df1f7ee47d63f36b092c934"
+    },
+    {
+      "path": "sdk/ontology/objects/ContributionSchedule.ts",
+      "sha256": "106eabbd39915306601ef085cba6603ed9688aff116278b20de9084ba91a4cbb"
+    },
+    {
+      "path": "sdk/ontology/objects/CouncilAttestation.ts",
+      "sha256": "bba038470df4b40a81364782aa621b4c1e08a5a4b0b504c77b9beba1600119fc"
+    },
+    {
+      "path": "sdk/ontology/objects/KyosaiMember.ts",
+      "sha256": "7ee333877433fd87f6f2b738d98bce9438dce067c3cb4f09b9dc39107a054142"
+    },
+    {
+      "path": "sdk/ontology/objects/MurakumoGate.ts",
+      "sha256": "9557fa637d9d151bc336cc98ce6de6f20cf0cc104d210302d9e9886a7f4c7cc4"
+    },
+    {
+      "path": "sdk/ontology/objects/PayoutDraft.ts",
+      "sha256": "d2a0ddb8eb6f9ec066e74579c1727f679451fda1264496d703917d839c928075"
+    },
+    {
+      "path": "sdk/ontology/objects/PoolBalance.ts",
+      "sha256": "35a0a93c29da3d87a7afec80c3e7a9fe066898ff35cbdb36911a1624b3186518"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}

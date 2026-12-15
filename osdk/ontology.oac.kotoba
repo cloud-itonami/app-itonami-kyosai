@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-kyosai
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.kyosaimutualaid.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-kyosai")
+  (:iri-base "https://itonami.cloud/ns/kyosai-mutual-aid#")
+
+  (class :kyosai-mutual-aid/KyosaiMember
+    (:extends [:kotoba/Resource])
+    (:implements [:kyosai-mutual-aid/DomainGovernedArtifact])
+    (:primary-key :kyosai-mutual-aid/entityId)
+    (:required [:kyosai-mutual-aid/entityId :kyosai-mutual-aid/memberName :kyosai-mutual-aid/enrollmentDate :kyosai-mutual-aid/activeStatus :kyosai-mutual-aid/contributionTier])
+    (:invariant "validate-contribution must reject any amount that deviates from the schedule by even a single unit in either direction.")
+    (:meaning "Structural invariant enforcing that all active members in the same round pay exactly the schedule amount — no discounts, surcharges, or risk"))
+
+  (class :kyosai-mutual-aid/ContributionSchedule
+    (:extends [:kotoba/Resource])
+    (:implements [:kyosai-mutual-aid/DomainGovernedArtifact])
+    (:primary-key :kyosai-mutual-aid/entityId)
+    (:required [:kyosai-mutual-aid/entityId :kyosai-mutual-aid/roundIdentifier :kyosai-mutual-aid/scheduledAmount :kyosai-mutual-aid/effectiveFrom :kyosai-mutual-aid/effectiveTo])
+    (:invariant "ratify-payout must unconditionally throw; only records bearing :payout/council-attestation may enter apply-ratified-payout.")
+    (:meaning "Structural invariant ensuring the Kyosai domain layer only drafts payouts and never executes them; ratification authority belongs exclusivel"))
+
+  (class :kyosai-mutual-aid/PoolBalance
+    (:extends [:kotoba/Resource])
+    (:implements [:kyosai-mutual-aid/DomainGovernedArtifact])
+    (:primary-key :kyosai-mutual-aid/entityId)
+    (:required [:kyosai-mutual-aid/entityId :kyosai-mutual-aid/roundIdentifier :kyosai-mutual-aid/totalCollected :kyosai-mutual-aid/totalDisbursed :kyosai-mutual-aid/snapshotTimestamp])
+    (:invariant "If any single gate evaluates to false, the entire cell-plan must return no effects — not a partial plan.")
+    (:meaning "Structural invariant in the Murakumo boundary layer ensuring that no effect is emitted unless all 5 cells × 7 gates pass their attestation c"))
+
+  (class :kyosai-mutual-aid/PayoutDraft
+    (:extends [:kotoba/Resource])
+    (:implements [:kyosai-mutual-aid/DomainGovernedArtifact])
+    (:primary-key :kyosai-mutual-aid/entityId)
+    (:required [:kyosai-mutual-aid/entityId :kyosai-mutual-aid/requestingMemberId :kyosai-mutual-aid/requestedAmount :kyosai-mutual-aid/draftTimestamp :kyosai-mutual-aid/isRatified])
+    (:invariant "totalCollected must equal the sum of all validated member contributions for the round; totalDisbursed must equal the sum of all ratified pay")
+    (:meaning "Structural invariant ensuring pool balance snapshots accurately reflect the sum of validated contributions minus ratified payouts for each r"))
+
+  (class :kyosai-mutual-aid/CouncilAttestation
+    (:extends [:kotoba/Resource])
+    (:implements [:kyosai-mutual-aid/DomainGovernedArtifact])
+    (:primary-key :kyosai-mutual-aid/entityId)
+    (:required [:kyosai-mutual-aid/entityId :kyosai-mutual-aid/payoutDraftId :kyosai-mutual-aid/attestingMemberIds :kyosai-mutual-aid/attestationTimestamp :kyosai-mutual-aid/ratifiedAmount])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A formal attestation record from the member council confirming that a payout draft has been reviewed and ratified. Only attested payouts may enter the pool."))
+
+  (class :kyosai-mutual-aid/MurakumoGate
+    (:extends [:kotoba/Resource])
+    (:implements [:kyosai-mutual-aid/DomainGovernedArtifact])
+    (:primary-key :kyosai-mutual-aid/entityId)
+    (:required [:kyosai-mutual-aid/entityId :kyosai-mutual-aid/gateName :kyosai-mutual-aid/cellIdentifier :kyosai-mutual-aid/gatePassed :kyosai-mutual-aid/lastEvaluated])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A deny-by-default gate record in the Murakumo boundary layer. Each gate evaluates whether attestation conditions are met before allowing any effect to proceed."))
+
+  (relation :kyosai-mutual-aid/memberContributionSchedule
+    (:from :kyosai-mutual-aid/KyosaiMember)
+    (:to :kyosai-mutual-aid/ContributionSchedule)
+    (:foreign-key :kyosai-mutual-aid/entityId))
+
+  (relation :kyosai-mutual-aid/schedulePoolBalance
+    (:from :kyosai-mutual-aid/ContributionSchedule)
+    (:to :kyosai-mutual-aid/PoolBalance)
+    (:foreign-key :kyosai-mutual-aid/entityId))
+
+  (relation :kyosai-mutual-aid/payoutDraftCouncilAttestation
+    (:from :kyosai-mutual-aid/PayoutDraft)
+    (:to :kyosai-mutual-aid/CouncilAttestation)
+    (:foreign-key :kyosai-mutual-aid/entityId))
+
+  (relation :kyosai-mutual-aid/murakumoGatePayoutDraft
+    (:from :kyosai-mutual-aid/MurakumoGate)
+    (:to :kyosai-mutual-aid/PayoutDraft)
+    (:foreign-key :kyosai-mutual-aid/entityId))
+
+  (relation :kyosai-mutual-aid/memberPayoutDraft
+    (:from :kyosai-mutual-aid/KyosaiMember)
+    (:to :kyosai-mutual-aid/PayoutDraft)
+    (:foreign-key :kyosai-mutual-aid/entityId))
+
+  (action :kyosai-mutual-aid/register-kyosai-member
+    (:target :kyosai-mutual-aid/KyosaiMember)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a new member into the mutual-aid pool with an assigned contribution tier and sets their active status."))
+
+  (action :kyosai-mutual-aid/validate-contribution
+    (:target :kyosai-mutual-aid/ContributionSchedule)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Validates that a member's contribution exactly matches the schedule amount for the current round. Rejects both overpayment and underpayment per the solidarity invariant."))
+
+  (action :kyosai-mutual-aid/draft-payout-request
+    (:target :kyosai-mutual-aid/PayoutDraft)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a non-adjudicating payout draft for a member's claim. The draft carries no execution authority and awaits council ratification."))
+
+  (action :kyosai-mutual-aid/ratify-payout-draft
+    (:target :kyosai-mutual-aid/CouncilAttestation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records a council attestation on a payout draft. Only drafts with a valid council attestation may proceed to apply-ratified-payout."))
+
+  (action :kyosai-mutual-aid/evaluate-murakumo-gate
+    (:target :kyosai-mutual-aid/MurakumoGate)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Evaluates whether a specific Murakumo gate's attestation conditions are satisfied. If the gate fails, no effects are permitted downstream."))
+
+)
