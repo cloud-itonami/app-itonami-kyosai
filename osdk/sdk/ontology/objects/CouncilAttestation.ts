@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { PayoutDraft } from './PayoutDraft.js';
+import type { MurakumoGate } from './MurakumoGate.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,35 +18,45 @@ import type {
 
 export namespace CouncilAttestation {
   export type PropertyKeys =
-    | 'attestationTimestamp'
-    | 'attestingMemberIds'
+    | 'attestationDate'
+    | 'attestingMemberId'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'payoutDraftId'
-    | 'ratifiedAmount'
+    | 'isSigned'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'targetPayoutId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly payoutDraft: $SingleLinkAccessor<PayoutDraft>;
+    readonly murakumoGates: MurakumoGate.ObjectSet;
+    readonly payoutDraftRecord: $SingleLinkAccessor<PayoutDraft>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AttestationTimestamp'
+     *   display name: 'AttestationDate'
      */
-    readonly attestationTimestamp: $PropType['timestamp'] | undefined;
+    readonly attestationDate: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'AttestingMemberIds'
+     *   display name: 'AttestingMemberId'
      */
-    readonly attestingMemberIds: $PropType['string'] | undefined;
+    readonly attestingMemberId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -79,15 +90,27 @@ export namespace CouncilAttestation {
     /**
      *   property status: active
      *
-     *   display name: 'PayoutDraftId'
+     *   display name: 'IsSigned'
      */
-    readonly payoutDraftId: $PropType['string'] | undefined;
+    readonly isSigned: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RatifiedAmount'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly ratifiedAmount: $PropType['double'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetPayoutId'
+     */
+    readonly targetPayoutId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +153,7 @@ export interface CouncilAttestation extends $ObjectTypeDefinition {
     strictProps: CouncilAttestation.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CouncilAttestation';
-    description: 'A formal attestation record from the member council confirming that a payout draft has been reviewed and ratified. Only attested payouts may enter the pool.';
+    description: 'A formal attestation record from the member council, required before any payout effect can be emitted. Without attestation, no effect is produced.';
     displayName: 'Council Attestation';
     icon: {
       type: 'blueprint';
@@ -139,13 +162,14 @@ export interface CouncilAttestation extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      payoutDraft: $ObjectMetadata.Link<PayoutDraft, false>;
+      murakumoGates: $ObjectMetadata.Link<MurakumoGate, true>;
+      payoutDraftRecord: $ObjectMetadata.Link<PayoutDraft, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,15 +178,21 @@ export interface CouncilAttestation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AttestationTimestamp'
+       *   display name: 'AttestationDate'
        */
-      attestationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      attestationDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'AttestingMemberIds'
+       *   display name: 'AttestingMemberId'
        */
-      attestingMemberIds: $PropertyDef<'string', 'nullable', 'single'>;
+      attestingMemberId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,15 +226,27 @@ export interface CouncilAttestation extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PayoutDraftId'
+       *   display name: 'IsSigned'
        */
-      payoutDraftId: $PropertyDef<'string', 'nullable', 'single'>;
+      isSigned: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RatifiedAmount'
+       *   display name: 'OntologyVerificationState'
        */
-      ratifiedAmount: $PropertyDef<'double', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetPayoutId'
+       */
+      targetPayoutId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

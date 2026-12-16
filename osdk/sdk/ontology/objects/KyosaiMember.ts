@@ -3,6 +3,8 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ContributionSchedule } from './ContributionSchedule.js';
 import type { PayoutDraft } from './PayoutDraft.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,20 +21,25 @@ import type {
 export namespace KyosaiMember {
   export type PropertyKeys =
     | 'activeStatus'
-    | 'contributionTier'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'enrollmentDate'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'memberName'
+    | 'ontologyVerificationState'
+    | 'registrationDate'
+    | 'repositoryAnchorId'
+    | 'roundIdentifier'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
     readonly contributionSchedules: ContributionSchedule.ObjectSet;
     readonly payoutDrafts: PayoutDraft.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
@@ -45,9 +52,9 @@ export namespace KyosaiMember {
     /**
      *   property status: active
      *
-     *   display name: 'ContributionTier'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly contributionTier: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -60,12 +67,6 @@ export namespace KyosaiMember {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EnrollmentDate'
-     */
-    readonly enrollmentDate: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -90,6 +91,30 @@ export namespace KyosaiMember {
      *   display name: 'MemberName'
      */
     readonly memberName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RegistrationDate'
+     */
+    readonly registrationDate: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RoundIdentifier'
+     */
+    readonly roundIdentifier: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -132,7 +157,7 @@ export interface KyosaiMember extends $ObjectTypeDefinition {
     strictProps: KyosaiMember.StrictProps;
     requiredProps: 'entityId';
     apiName: 'KyosaiMember';
-    description: 'An active member of the mutual-aid pool who pays the solidarity contribution schedule and participates in council deliberation.';
+    description: 'An active participant in the mutual-aid pool who is bound by the solidarity contribution schedule.';
     displayName: 'Kyosai Member';
     icon: {
       type: 'blueprint';
@@ -141,14 +166,16 @@ export interface KyosaiMember extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
       contributionSchedules: $ObjectMetadata.Link<ContributionSchedule, true>;
       payoutDrafts: $ObjectMetadata.Link<PayoutDraft, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -163,9 +190,9 @@ export interface KyosaiMember extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ContributionTier'
+       *   display name: 'CanonicalTargetId'
        */
-      contributionTier: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -178,12 +205,6 @@ export interface KyosaiMember extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EnrollmentDate'
-       */
-      enrollmentDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -208,6 +229,30 @@ export interface KyosaiMember extends $ObjectTypeDefinition {
        *   display name: 'MemberName'
        */
       memberName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RegistrationDate'
+       */
+      registrationDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RoundIdentifier'
+       */
+      roundIdentifier: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

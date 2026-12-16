@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace draftPayoutRequest {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -53,6 +59,18 @@ export namespace draftPayoutRequest {
       nullable: true;
       type: 'boolean';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     requestedAmount: {
       displayName: 'RequestedAmount';
       multiplicity: false;
@@ -63,6 +81,12 @@ export namespace draftPayoutRequest {
       displayName: 'RequestingMemberId';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    roundIdentifier: {
+      displayName: 'RoundIdentifier';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -80,9 +104,11 @@ export namespace draftPayoutRequest {
   };
 
   /**
-   * Creates a non-adjudicating payout draft for a member's claim. The draft carries no execution authority and awaits council ratification.
+   * Creates a payout draft for a member's request. This action only produces a draft record; no funds are moved and no effect is emitted.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly draftTimestamp: ActionParam.PrimitiveType<'timestamp'>;
@@ -97,9 +123,15 @@ export namespace draftPayoutRequest {
 
     readonly isRatified?: ActionParam.PrimitiveType<'boolean'> | null;
 
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly requestedAmount: ActionParam.PrimitiveType<'double'>;
 
     readonly requestingMemberId: ActionParam.PrimitiveType<'string'>;
+
+    readonly roundIdentifier?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +141,7 @@ export namespace draftPayoutRequest {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates a non-adjudicating payout draft for a member's claim. The draft carries no execution authority and awaits council ratification.
+     * Creates a payout draft for a member's request. This action only produces a draft record; no funds are moved and no effect is emitted.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: draftPayoutRequest.Params,
@@ -124,12 +156,13 @@ export namespace draftPayoutRequest {
 }
 
 /**
- * Creates a non-adjudicating payout draft for a member's claim. The draft carries no execution authority and awaits council ratification.
+ * Creates a payout draft for a member's request. This action only produces a draft record; no funds are moved and no effect is emitted.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"timestamp">} draftTimestamp
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
@@ -137,15 +170,18 @@ export namespace draftPayoutRequest {
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isRatified]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"double">} requestedAmount
  * @param {ActionParam.PrimitiveType<"string">} requestingMemberId
+ * @param {ActionParam.PrimitiveType<"string">} [roundIdentifier]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface draftPayoutRequest extends ActionDefinition<draftPayoutRequest.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'draftPayoutRequest';
-    description: "Creates a non-adjudicating payout draft for a member's claim. The draft carries no execution authority and awaits council ratification.";
+    description: "Creates a payout draft for a member's request. This action only produces a draft record; no funds are moved and no effect is emitted.";
     displayName: 'Draft Payout Request';
     modifiedEntities: {
       PayoutDraft: {

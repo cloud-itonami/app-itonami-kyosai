@@ -11,11 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace evaluateMurakumoGate {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    cellIdentifier: {
-      displayName: 'CellIdentifier';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
+    };
+    collectedAttestations: {
+      displayName: 'CollectedAttestations';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -35,6 +41,12 @@ export namespace evaluateMurakumoGate {
       nullable: false;
       type: 'string';
     };
+    evaluationTimestamp: {
+      displayName: 'EvaluationTimestamp';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -47,23 +59,35 @@ export namespace evaluateMurakumoGate {
       nullable: false;
       type: 'string';
     };
-    gatePassed: {
-      displayName: 'GatePassed';
-      multiplicity: false;
-      nullable: false;
-      type: 'boolean';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    lastEvaluated: {
-      displayName: 'LastEvaluated';
+    isPassed: {
+      displayName: 'IsPassed';
+      multiplicity: false;
+      nullable: false;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    requiredAttestations: {
+      displayName: 'RequiredAttestations';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,10 +104,12 @@ export namespace evaluateMurakumoGate {
   };
 
   /**
-   * Evaluates whether a specific Murakumo gate's attestation conditions are satisfied. If the gate fails, no effects are permitted downstream.
+   * Evaluates whether all required attestations and structural conditions are satisfied. If any gate fails, no downstream effect is permitted.
    */
   export interface Params {
-    readonly cellIdentifier: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly collectedAttestations?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -91,15 +117,21 @@ export namespace evaluateMurakumoGate {
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
+    readonly evaluationTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly gateName: ActionParam.PrimitiveType<'string'>;
 
-    readonly gatePassed: ActionParam.PrimitiveType<'boolean'>;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly lastEvaluated?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly isPassed: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly requiredAttestations?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +141,7 @@ export namespace evaluateMurakumoGate {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Evaluates whether a specific Murakumo gate's attestation conditions are satisfied. If the gate fails, no effects are permitted downstream.
+     * Evaluates whether all required attestations and structural conditions are satisfied. If any gate fails, no downstream effect is permitted.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: evaluateMurakumoGate.Params,
@@ -124,28 +156,32 @@ export namespace evaluateMurakumoGate {
 }
 
 /**
- * Evaluates whether a specific Murakumo gate's attestation conditions are satisfied. If the gate fails, no effects are permitted downstream.
+ * Evaluates whether all required attestations and structural conditions are satisfied. If any gate fails, no downstream effect is permitted.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} cellIdentifier
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"integer">} [collectedAttestations]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
+ * @param {ActionParam.PrimitiveType<"timestamp">} evaluationTimestamp
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} gateName
- * @param {ActionParam.PrimitiveType<"boolean">} gatePassed
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastEvaluated]
+ * @param {ActionParam.PrimitiveType<"boolean">} isPassed
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} [requiredAttestations]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface evaluateMurakumoGate extends ActionDefinition<evaluateMurakumoGate.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'evaluateMurakumoGate';
-    description: "Evaluates whether a specific Murakumo gate's attestation conditions are satisfied. If the gate fails, no effects are permitted downstream.";
+    description: 'Evaluates whether all required attestations and structural conditions are satisfied. If any gate fails, no downstream effect is permitted.';
     displayName: 'Evaluate Murakumo Gate';
     modifiedEntities: {
       MurakumoGate: {
