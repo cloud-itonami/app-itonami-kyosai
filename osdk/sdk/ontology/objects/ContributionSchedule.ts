@@ -18,24 +18,33 @@ import type {
 
 export namespace ContributionSchedule {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'effectiveFrom'
-    | 'effectiveTo'
+    | 'effectiveDate'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'isLocked'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'roundIdentifier'
     | 'scheduledAmount'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly member: $SingleLinkAccessor<KyosaiMember>;
+    readonly memberRecord: $SingleLinkAccessor<KyosaiMember>;
     readonly poolBalances: PoolBalance.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -45,15 +54,9 @@ export namespace ContributionSchedule {
     /**
      *   property status: active
      *
-     *   display name: 'EffectiveFrom'
+     *   display name: 'EffectiveDate'
      */
-    readonly effectiveFrom: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EffectiveTo'
-     */
-    readonly effectiveTo: $PropType['timestamp'] | undefined;
+    readonly effectiveDate: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -78,6 +81,24 @@ export namespace ContributionSchedule {
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'IsLocked'
+     */
+    readonly isLocked: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -132,7 +153,7 @@ export interface ContributionSchedule extends $ObjectTypeDefinition {
     strictProps: ContributionSchedule.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ContributionSchedule';
-    description: 'A defined payment schedule specifying the exact solidarity contribution amount for a given round. All active members in the same round pay exactly this amount.';
+    description: 'The fixed, non-discretionary contribution amount for a given round. All active members pay exactly this amount — no discount, no surcharge, no risk pricing.';
     displayName: 'Contribution Schedule';
     icon: {
       type: 'blueprint';
@@ -141,13 +162,13 @@ export interface ContributionSchedule extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      member: $ObjectMetadata.Link<KyosaiMember, false>;
+      memberRecord: $ObjectMetadata.Link<KyosaiMember, false>;
       poolBalances: $ObjectMetadata.Link<PoolBalance, true>;
     };
     pluralDisplayName: '';
@@ -157,21 +178,21 @@ export interface ContributionSchedule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EffectiveFrom'
+       *   display name: 'EffectiveDate'
        */
-      effectiveFrom: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EffectiveTo'
-       */
-      effectiveTo: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      effectiveDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,6 +217,24 @@ export interface ContributionSchedule extends $ObjectTypeDefinition {
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'IsLocked'
+       */
+      isLocked: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

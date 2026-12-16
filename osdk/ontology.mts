@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-kyosai under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,20 +128,23 @@ export const objKyosaiMember = defineObject({
   apiName: "KyosaiMember",
   displayName: "Kyosai Member",
   pluralDisplayName: "Kyosai Members",
-  description: "An active member of the mutual-aid pool who pays the solidarity contribution schedule and participates in council deliberation.",
+  description: "An active participant in the mutual-aid pool who is bound by the solidarity contribution schedule.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     memberName: str(),
-    enrollmentDate: ts(),
+    registrationDate: ts(),
     activeStatus: bool(),
-    contributionTier: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    roundIdentifier: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -107,7 +154,7 @@ export const objContributionSchedule = defineObject({
   apiName: "ContributionSchedule",
   displayName: "Contribution Schedule",
   pluralDisplayName: "Contribution Schedules",
-  description: "A defined payment schedule specifying the exact solidarity contribution amount for a given round. All active members in the same round pay exactly this amount.",
+  description: "The fixed, non-discretionary contribution amount for a given round. All active members pay exactly this amount — no discount, no surcharge, no risk pricing.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -115,12 +162,15 @@ export const objContributionSchedule = defineObject({
     entityId: str(),
     roundIdentifier: str(),
     scheduledAmount: dbl(),
-    effectiveFrom: ts(),
-    effectiveTo: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    effectiveDate: ts(),
+    isLocked: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -130,7 +180,7 @@ export const objPoolBalance = defineObject({
   apiName: "PoolBalance",
   displayName: "Pool Balance",
   pluralDisplayName: "Pool Balances",
-  description: "A snapshot of the mutual-aid pool's financial state at a given point in time, tracking collected contributions and disbursed payouts.",
+  description: "Aggregate balance of the mutual-aid pool for a given round, reflecting collected contributions and pending or ratified payouts.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -139,11 +189,15 @@ export const objPoolBalance = defineObject({
     roundIdentifier: str(),
     totalCollected: dbl(),
     totalDisbursed: dbl(),
-    snapshotTimestamp: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    netAvailable: dbl(),
+    lastUpdated: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -153,7 +207,7 @@ export const objPayoutDraft = defineObject({
   apiName: "PayoutDraft",
   displayName: "Payout Draft",
   pluralDisplayName: "Payout Drafts",
-  description: "A draft payout request created by the Kyosai domain layer. Drafts are non-adjudicating — they record a proposed disbursement but carry no authority to execute.",
+  description: "A draft payout request that has been computed but not yet ratified. Kyosai only drafts payouts; ratification is exclusively a council authority.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -163,10 +217,14 @@ export const objPayoutDraft = defineObject({
     requestedAmount: dbl(),
     draftTimestamp: ts(),
     isRatified: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    roundIdentifier: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -176,20 +234,23 @@ export const objCouncilAttestation = defineObject({
   apiName: "CouncilAttestation",
   displayName: "Council Attestation",
   pluralDisplayName: "Council Attestations",
-  description: "A formal attestation record from the member council confirming that a payout draft has been reviewed and ratified. Only attested payouts may enter the pool.",
+  description: "A formal attestation record from the member council, required before any payout effect can be emitted. Without attestation, no effect is produced.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    payoutDraftId: str(),
-    attestingMemberIds: str(),
-    attestationTimestamp: ts(),
-    ratifiedAmount: dbl(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    attestingMemberId: str(),
+    attestationDate: ts(),
+    isSigned: bool(),
+    targetPayoutId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -199,20 +260,24 @@ export const objMurakumoGate = defineObject({
   apiName: "MurakumoGate",
   displayName: "Murakumo Gate",
   pluralDisplayName: "Murakumo Gates",
-  description: "A deny-by-default gate record in the Murakumo boundary layer. Each gate evaluates whether attestation conditions are met before allowing any effect to proceed.",
+  description: "A deny-by-default gate cell that evaluates whether all required attestations and conditions are satisfied before allowing any effect to be emitted.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     gateName: str(),
-    cellIdentifier: str(),
-    gatePassed: bool(),
-    lastEvaluated: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isPassed: bool(),
+    evaluationTimestamp: ts(),
+    requiredAttestations: int(),
+    collectedAttestations: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -232,9 +297,9 @@ export const linkMemberContributionSchedule = defineLink({
   toMany: {
     object: objContributionSchedule,
     metadata: {
-      apiName: "member",
-      displayName: "member",
-      pluralDisplayName: "member",
+      apiName: "memberRecord",
+      displayName: "memberRecord",
+      pluralDisplayName: "memberRecord",
       visibility: "NORMAL",
     },
   },
@@ -255,9 +320,9 @@ export const linkSchedulePoolBalance = defineLink({
   toMany: {
     object: objPoolBalance,
     metadata: {
-      apiName: "schedule",
-      displayName: "schedule",
-      pluralDisplayName: "schedule",
+      apiName: "scheduleRecord",
+      displayName: "scheduleRecord",
+      pluralDisplayName: "scheduleRecord",
       visibility: "NORMAL",
     },
   },
@@ -278,32 +343,32 @@ export const linkPayoutDraftCouncilAttestation = defineLink({
   toMany: {
     object: objCouncilAttestation,
     metadata: {
-      apiName: "payoutDraft",
-      displayName: "payoutDraft",
-      pluralDisplayName: "payoutDraft",
+      apiName: "payoutDraftRecord",
+      displayName: "payoutDraftRecord",
+      pluralDisplayName: "payoutDraftRecord",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkMurakumoGatePayoutDraft = defineLink({
-  apiName: "murakumoGatePayoutDraft",
+export const linkCouncilAttestationMurakumoGate = defineLink({
+  apiName: "councilAttestationMurakumoGate",
   one: {
-    object: objMurakumoGate,
+    object: objCouncilAttestation,
     metadata: {
-      apiName: "payoutDrafts",
-      displayName: "payoutDrafts",
-      pluralDisplayName: "payoutDrafts",
+      apiName: "murakumoGates",
+      displayName: "murakumoGates",
+      pluralDisplayName: "murakumoGates",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objPayoutDraft,
+    object: objMurakumoGate,
     metadata: {
-      apiName: "murakumoGate",
-      displayName: "murakumoGate",
-      pluralDisplayName: "murakumoGate",
+      apiName: "councilAttestationRecord",
+      displayName: "councilAttestationRecord",
+      pluralDisplayName: "councilAttestationRecord",
       visibility: "NORMAL",
     },
   },
@@ -324,25 +389,71 @@ export const linkMemberPayoutDraft = defineLink({
   toMany: {
     object: objPayoutDraft,
     metadata: {
-      apiName: "member",
-      displayName: "member",
-      pluralDisplayName: "member",
+      apiName: "memberRecord",
+      displayName: "memberRecord",
+      pluralDisplayName: "memberRecord",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "kyosaiMutualAidToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "kyosaiMutualAidGovernedRecords",
+      displayName: "kyosaiMutualAidGovernedRecords",
+      pluralDisplayName: "kyosaiMutualAidGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objKyosaiMember,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "kyosaiMutualAidToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "kyosaiMutualAidDomainItems",
+      displayName: "kyosaiMutualAidDomainItems",
+      pluralDisplayName: "kyosaiMutualAidDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objKyosaiMember,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
 export const actionRegisterKyosaiMember = defineCreateObjectAction({
   objectType: objKyosaiMember,
   apiName: "register-kyosai-member",
   displayName: "Register Kyosai Member",
-  description: "Registers a new member into the mutual-aid pool with an assigned contribution tier and sets their active status.",
+  description: "Registers a new member into the mutual-aid pool for the current solidarity round, binding them to the fixed contribution schedule.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     memberName: reqStr(),
-    enrollmentDate: reqTs(),
+    registrationDate: reqTs(),
     activeStatus: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
@@ -356,13 +467,13 @@ export const actionValidateContribution = defineCreateObjectAction({
   objectType: objContributionSchedule,
   apiName: "validate-contribution",
   displayName: "Validate Contribution",
-  description: "Validates that a member's contribution exactly matches the schedule amount for the current round. Rejects both overpayment and underpayment per the solidarity invariant.",
+  description: "Validates that a member's contribution exactly matches the scheduled amount for the round. Rejects both overpayment and underpayment — no risk pricing is permitted.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     roundIdentifier: reqStr(),
     scheduledAmount: reqDbl(),
-    effectiveFrom: reqTs(),
+    effectiveDate: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -375,7 +486,7 @@ export const actionDraftPayoutRequest = defineCreateObjectAction({
   objectType: objPayoutDraft,
   apiName: "draft-payout-request",
   displayName: "Draft Payout Request",
-  description: "Creates a non-adjudicating payout draft for a member's claim. The draft carries no execution authority and awaits council ratification.",
+  description: "Creates a payout draft for a member's request. This action only produces a draft record; no funds are moved and no effect is emitted.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
@@ -391,16 +502,16 @@ export const actionDraftPayoutRequest = defineCreateObjectAction({
 });
 
 export const actionRatifyPayoutDraft = defineCreateObjectAction({
-  objectType: objCouncilAttestation,
+  objectType: objPayoutDraft,
   apiName: "ratify-payout-draft",
   displayName: "Ratify Payout Draft",
-  description: "Records a council attestation on a payout draft. Only drafts with a valid council attestation may proceed to apply-ratified-payout.",
+  description: "Records council ratification of a payout draft. Ratification is exclusively a council authority and cannot be triggered unilaterally.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    payoutDraftId: reqStr(),
-    attestingMemberIds: reqStr(),
-    attestationTimestamp: reqTs(),
+    requestingMemberId: reqStr(),
+    requestedAmount: reqDbl(),
+    draftTimestamp: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -413,13 +524,13 @@ export const actionEvaluateMurakumoGate = defineCreateObjectAction({
   objectType: objMurakumoGate,
   apiName: "evaluate-murakumo-gate",
   displayName: "Evaluate Murakumo Gate",
-  description: "Evaluates whether a specific Murakumo gate's attestation conditions are satisfied. If the gate fails, no effects are permitted downstream.",
+  description: "Evaluates whether all required attestations and structural conditions are satisfied. If any gate fails, no downstream effect is permitted.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     gateName: reqStr(),
-    cellIdentifier: reqStr(),
-    gatePassed: reqBool(),
+    isPassed: reqBool(),
+    evaluationTimestamp: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

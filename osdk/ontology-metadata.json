@@ -2,7 +2,7 @@
   "actionTypes": {
     "draft-payout-request": {
       "apiName": "draft-payout-request",
-      "description": "Creates a non-adjudicating payout draft for a member's claim. The draft carries no execution authority and awaits council ratification.",
+      "description": "Creates a payout draft for a member's request. This action only produces a draft record; no funds are moved and no effect is emitted.",
       "displayName": "Draft Payout Request",
       "operations": [
         {
@@ -11,6 +11,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -118,6 +127,24 @@
           "required": false,
           "typeClasses": []
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
         "requestedAmount": {
           "dataType": {
             "type": "double"
@@ -134,6 +161,15 @@
           "description": "",
           "displayName": "RequestingMemberId",
           "required": true,
+          "typeClasses": []
+        },
+        "roundIdentifier": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RoundIdentifier",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -160,7 +196,7 @@
     },
     "evaluate-murakumo-gate": {
       "apiName": "evaluate-murakumo-gate",
-      "description": "Evaluates whether a specific Murakumo gate's attestation conditions are satisfied. If the gate fails, no effects are permitted downstream.",
+      "description": "Evaluates whether all required attestations and structural conditions are satisfied. If any gate fails, no downstream effect is permitted.",
       "displayName": "Evaluate Murakumo Gate",
       "operations": [
         {
@@ -169,13 +205,22 @@
         }
       ],
       "parameters": {
-        "cellIdentifier": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "CellIdentifier",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "collectedAttestations": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "CollectedAttestations",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -202,6 +247,15 @@
           },
           "description": "",
           "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "evaluationTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "EvaluationTimestamp",
           "required": true,
           "typeClasses": []
         },
@@ -241,15 +295,6 @@
           "required": true,
           "typeClasses": []
         },
-        "gatePassed": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "GatePassed",
-          "required": true,
-          "typeClasses": []
-        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -285,12 +330,39 @@
             }
           }
         },
-        "lastEvaluated": {
+        "isPassed": {
           "dataType": {
-            "type": "timestamp"
+            "type": "boolean"
           },
           "description": "",
-          "displayName": "LastEvaluated",
+          "displayName": "IsPassed",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "requiredAttestations": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "RequiredAttestations",
           "required": false,
           "typeClasses": []
         },
@@ -318,31 +390,22 @@
     },
     "ratify-payout-draft": {
       "apiName": "ratify-payout-draft",
-      "description": "Records a council attestation on a payout draft. Only drafts with a valid council attestation may proceed to apply-ratified-payout.",
+      "description": "Records council ratification of a payout draft. Ratification is exclusively a council authority and cannot be triggered unilaterally.",
       "displayName": "Ratify Payout Draft",
       "operations": [
         {
-          "objectTypeApiName": "CouncilAttestation",
+          "objectTypeApiName": "PayoutDraft",
           "type": "createObject"
         }
       ],
       "parameters": {
-        "attestationTimestamp": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "AttestationTimestamp",
-          "required": true,
-          "typeClasses": []
-        },
-        "attestingMemberIds": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AttestingMemberIds",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -351,6 +414,15 @@
           },
           "description": "",
           "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "draftTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "DraftTimestamp",
           "required": true,
           "typeClasses": []
         },
@@ -434,21 +506,57 @@
             }
           }
         },
-        "payoutDraftId": {
+        "isRatified": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsRatified",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PayoutDraftId",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
-        "ratifiedAmount": {
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "requestedAmount": {
           "dataType": {
             "type": "double"
           },
           "description": "",
-          "displayName": "RatifiedAmount",
+          "displayName": "RequestedAmount",
+          "required": true,
+          "typeClasses": []
+        },
+        "requestingMemberId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RequestingMemberId",
+          "required": true,
+          "typeClasses": []
+        },
+        "roundIdentifier": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RoundIdentifier",
           "required": false,
           "typeClasses": []
         },
@@ -476,7 +584,7 @@
     },
     "register-kyosai-member": {
       "apiName": "register-kyosai-member",
-      "description": "Registers a new member into the mutual-aid pool with an assigned contribution tier and sets their active status.",
+      "description": "Registers a new member into the mutual-aid pool for the current solidarity round, binding them to the fixed contribution schedule.",
       "displayName": "Register Kyosai Member",
       "operations": [
         {
@@ -494,12 +602,12 @@
           "required": true,
           "typeClasses": []
         },
-        "contributionTier": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ContributionTier",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -518,15 +626,6 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
-          "required": true,
-          "typeClasses": []
-        },
-        "enrollmentDate": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "EnrollmentDate",
           "required": true,
           "typeClasses": []
         },
@@ -610,6 +709,42 @@
           "required": true,
           "typeClasses": []
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "registrationDate": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "RegistrationDate",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "roundIdentifier": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RoundIdentifier",
+          "required": false,
+          "typeClasses": []
+        },
         "updatedAt": {
           "dataType": {
             "type": "timestamp"
@@ -634,7 +769,7 @@
     },
     "validate-contribution": {
       "apiName": "validate-contribution",
-      "description": "Validates that a member's contribution exactly matches the schedule amount for the current round. Rejects both overpayment and underpayment per the solidarity invariant.",
+      "description": "Validates that a member's contribution exactly matches the scheduled amount for the round. Rejects both overpayment and underpayment — no risk pricing is permitted.",
       "displayName": "Validate Contribution",
       "operations": [
         {
@@ -643,6 +778,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -652,22 +796,13 @@
           "required": true,
           "typeClasses": []
         },
-        "effectiveFrom": {
+        "effectiveDate": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "EffectiveFrom",
+          "displayName": "EffectiveDate",
           "required": true,
-          "typeClasses": []
-        },
-        "effectiveTo": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "EffectiveTo",
-          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -750,6 +885,33 @@
             }
           }
         },
+        "isLocked": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsLocked",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
         "roundIdentifier": {
           "dataType": {
             "type": "string"
@@ -793,117 +955,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-kyosai under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "ContributionSchedule": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -912,9 +1066,9 @@
       },
       "linkTypes": [
         {
-          "apiName": "member",
+          "apiName": "memberRecord",
           "cardinality": "ONE",
-          "displayName": "member",
+          "displayName": "memberRecord",
           "foreignKeyPropertyApiName": "entityId",
           "linkTypeRid": "ri.KyosaiMember.member-contribution-schedule.ContributionSchedule",
           "objectTypeApiName": "KyosaiMember",
@@ -933,7 +1087,7 @@
         "aliases": [],
         "apiName": "ContributionSchedule",
         "datasources": [],
-        "description": "A defined payment schedule specifying the exact solidarity contribution amount for a given round. All active members in the same round pay exactly this amount.",
+        "description": "The fixed, non-discretionary contribution amount for a given round. All active members pay exactly this amount — no discount, no surcharge, no risk pricing.",
         "displayName": "Contribution Schedule",
         "icon": {
           "color": "#2D72D2",
@@ -943,6 +1097,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ContributionSchedule.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -955,24 +1121,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "effectiveFrom": {
+          "effectiveDate": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "EffectiveFrom",
-            "rid": "ri.ContributionSchedule.effectiveFrom",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "effectiveTo": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "EffectiveTo",
-            "rid": "ri.ContributionSchedule.effectiveTo",
+            "displayName": "EffectiveDate",
+            "rid": "ri.ContributionSchedule.effectiveDate",
             "status": {
               "type": "active"
             },
@@ -1021,6 +1175,42 @@
             },
             "displayName": "GovernanceStatus",
             "rid": "ri.ContributionSchedule.governanceStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "isLocked": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsLocked",
+            "rid": "ri.ContributionSchedule.isLocked",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ContributionSchedule.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ContributionSchedule.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1085,7 +1275,7 @@
     "CouncilAttestation": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1094,12 +1284,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "payoutDraft",
+          "apiName": "payoutDraftRecord",
           "cardinality": "ONE",
-          "displayName": "payoutDraft",
+          "displayName": "payoutDraftRecord",
           "foreignKeyPropertyApiName": "entityId",
           "linkTypeRid": "ri.PayoutDraft.payout-draft-council-attestation.CouncilAttestation",
           "objectTypeApiName": "PayoutDraft",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "murakumoGates",
+          "cardinality": "MANY",
+          "displayName": "murakumoGates",
+          "linkTypeRid": "ri.CouncilAttestation.council-attestation-murakumo-gate.MurakumoGate",
+          "objectTypeApiName": "MurakumoGate",
           "status": "ACTIVE"
         }
       ],
@@ -1107,7 +1305,7 @@
         "aliases": [],
         "apiName": "CouncilAttestation",
         "datasources": [],
-        "description": "A formal attestation record from the member council confirming that a payout draft has been reviewed and ratified. Only attested payouts may enter the pool.",
+        "description": "A formal attestation record from the member council, required before any payout effect can be emitted. Without attestation, no effect is produced.",
         "displayName": "Council Attestation",
         "icon": {
           "color": "#2D72D2",
@@ -1117,24 +1315,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "attestationTimestamp": {
+          "attestationDate": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "AttestationTimestamp",
-            "rid": "ri.CouncilAttestation.attestationTimestamp",
+            "displayName": "AttestationDate",
+            "rid": "ri.CouncilAttestation.attestationDate",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "attestingMemberIds": {
+          "attestingMemberId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AttestingMemberIds",
-            "rid": "ri.CouncilAttestation.attestingMemberIds",
+            "displayName": "AttestingMemberId",
+            "rid": "ri.CouncilAttestation.attestingMemberId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CouncilAttestation.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1201,24 +1411,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "payoutDraftId": {
+          "isSigned": {
             "dataType": {
-              "type": "string"
+              "type": "boolean"
             },
-            "displayName": "PayoutDraftId",
-            "rid": "ri.CouncilAttestation.payoutDraftId",
+            "displayName": "IsSigned",
+            "rid": "ri.CouncilAttestation.isSigned",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "ratifiedAmount": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "RatifiedAmount",
-            "rid": "ri.CouncilAttestation.ratifiedAmount",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CouncilAttestation.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CouncilAttestation.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "targetPayoutId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "TargetPayoutId",
+            "rid": "ri.CouncilAttestation.targetPayoutId",
             "status": {
               "type": "active"
             },
@@ -1259,7 +1493,7 @@
     "KyosaiMember": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1282,13 +1516,31 @@
           "linkTypeRid": "ri.KyosaiMember.member-payout-draft.PayoutDraft",
           "objectTypeApiName": "PayoutDraft",
           "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.kyosai-mutual-aid-to-repository-anchor.KyosaiMember",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.kyosai-mutual-aid-to-canonical-parent.KyosaiMember",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
+          "status": "ACTIVE"
         }
       ],
       "objectType": {
         "aliases": [],
         "apiName": "KyosaiMember",
         "datasources": [],
-        "description": "An active member of the mutual-aid pool who pays the solidarity contribution schedule and participates in council deliberation.",
+        "description": "An active participant in the mutual-aid pool who is bound by the solidarity contribution schedule.",
         "displayName": "Kyosai Member",
         "icon": {
           "color": "#2D72D2",
@@ -1310,12 +1562,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "contributionTier": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ContributionTier",
-            "rid": "ri.KyosaiMember.contributionTier",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.KyosaiMember.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1340,18 +1592,6 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.KyosaiMember.egressPermitted",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "enrollmentDate": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "EnrollmentDate",
-            "rid": "ri.KyosaiMember.enrollmentDate",
             "status": {
               "type": "active"
             },
@@ -1406,6 +1646,54 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.KyosaiMember.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "registrationDate": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "RegistrationDate",
+            "rid": "ri.KyosaiMember.registrationDate",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.KyosaiMember.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "roundIdentifier": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RoundIdentifier",
+            "rid": "ri.KyosaiMember.roundIdentifier",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "updatedAt": {
             "dataType": {
               "type": "timestamp"
@@ -1440,7 +1728,7 @@
     "MurakumoGate": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1449,11 +1737,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "payoutDrafts",
-          "cardinality": "MANY",
-          "displayName": "payoutDrafts",
-          "linkTypeRid": "ri.MurakumoGate.murakumo-gate-payout-draft.PayoutDraft",
-          "objectTypeApiName": "PayoutDraft",
+          "apiName": "councilAttestationRecord",
+          "cardinality": "ONE",
+          "displayName": "councilAttestationRecord",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.CouncilAttestation.council-attestation-murakumo-gate.MurakumoGate",
+          "objectTypeApiName": "CouncilAttestation",
           "status": "ACTIVE"
         }
       ],
@@ -1461,7 +1750,7 @@
         "aliases": [],
         "apiName": "MurakumoGate",
         "datasources": [],
-        "description": "A deny-by-default gate record in the Murakumo boundary layer. Each gate evaluates whether attestation conditions are met before allowing any effect to proceed.",
+        "description": "A deny-by-default gate cell that evaluates whether all required attestations and conditions are satisfied before allowing any effect to be emitted.",
         "displayName": "Murakumo Gate",
         "icon": {
           "color": "#2D72D2",
@@ -1471,12 +1760,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "cellIdentifier": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CellIdentifier",
-            "rid": "ri.MurakumoGate.cellIdentifier",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.MurakumoGate.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "collectedAttestations": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "CollectedAttestations",
+            "rid": "ri.MurakumoGate.collectedAttestations",
             "status": {
               "type": "active"
             },
@@ -1519,6 +1820,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "evaluationTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "EvaluationTimestamp",
+            "rid": "ri.MurakumoGate.evaluationTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1543,18 +1856,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "gatePassed": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "GatePassed",
-            "rid": "ri.MurakumoGate.gatePassed",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1567,12 +1868,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastEvaluated": {
+          "isPassed": {
             "dataType": {
-              "type": "timestamp"
+              "type": "boolean"
             },
-            "displayName": "LastEvaluated",
-            "rid": "ri.MurakumoGate.lastEvaluated",
+            "displayName": "IsPassed",
+            "rid": "ri.MurakumoGate.isPassed",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.MurakumoGate.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.MurakumoGate.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "requiredAttestations": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "RequiredAttestations",
+            "rid": "ri.MurakumoGate.requiredAttestations",
             "status": {
               "type": "active"
             },
@@ -1613,7 +1950,7 @@
     "PayoutDraft": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1630,18 +1967,9 @@
           "status": "ACTIVE"
         },
         {
-          "apiName": "murakumoGate",
+          "apiName": "memberRecord",
           "cardinality": "ONE",
-          "displayName": "murakumoGate",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.MurakumoGate.murakumo-gate-payout-draft.PayoutDraft",
-          "objectTypeApiName": "MurakumoGate",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "member",
-          "cardinality": "ONE",
-          "displayName": "member",
+          "displayName": "memberRecord",
           "foreignKeyPropertyApiName": "entityId",
           "linkTypeRid": "ri.KyosaiMember.member-payout-draft.PayoutDraft",
           "objectTypeApiName": "KyosaiMember",
@@ -1652,7 +1980,7 @@
         "aliases": [],
         "apiName": "PayoutDraft",
         "datasources": [],
-        "description": "A draft payout request created by the Kyosai domain layer. Drafts are non-adjudicating — they record a proposed disbursement but carry no authority to execute.",
+        "description": "A draft payout request that has been computed but not yet ratified. Kyosai only drafts payouts; ratification is exclusively a council authority.",
         "displayName": "Payout Draft",
         "icon": {
           "color": "#2D72D2",
@@ -1662,6 +1990,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.PayoutDraft.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1746,6 +2086,30 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.PayoutDraft.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.PayoutDraft.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "requestedAmount": {
             "dataType": {
               "type": "double"
@@ -1764,6 +2128,18 @@
             },
             "displayName": "RequestingMemberId",
             "rid": "ri.PayoutDraft.requestingMemberId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "roundIdentifier": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RoundIdentifier",
+            "rid": "ri.PayoutDraft.roundIdentifier",
             "status": {
               "type": "active"
             },
@@ -1804,7 +2180,7 @@
     "PoolBalance": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1813,9 +2189,9 @@
       },
       "linkTypes": [
         {
-          "apiName": "schedule",
+          "apiName": "scheduleRecord",
           "cardinality": "ONE",
-          "displayName": "schedule",
+          "displayName": "scheduleRecord",
           "foreignKeyPropertyApiName": "entityId",
           "linkTypeRid": "ri.ContributionSchedule.schedule-pool-balance.PoolBalance",
           "objectTypeApiName": "ContributionSchedule",
@@ -1826,7 +2202,7 @@
         "aliases": [],
         "apiName": "PoolBalance",
         "datasources": [],
-        "description": "A snapshot of the mutual-aid pool's financial state at a given point in time, tracking collected contributions and disbursed payouts.",
+        "description": "Aggregate balance of the mutual-aid pool for a given round, reflecting collected contributions and pending or ratified payouts.",
         "displayName": "Pool Balance",
         "icon": {
           "color": "#2D72D2",
@@ -1836,6 +2212,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.PoolBalance.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1896,24 +2284,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "roundIdentifier": {
+          "lastUpdated": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
-            "displayName": "RoundIdentifier",
-            "rid": "ri.PoolBalance.roundIdentifier",
+            "displayName": "LastUpdated",
+            "rid": "ri.PoolBalance.lastUpdated",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "snapshotTimestamp": {
+          "netAvailable": {
             "dataType": {
-              "type": "timestamp"
+              "type": "double"
             },
-            "displayName": "SnapshotTimestamp",
-            "rid": "ri.PoolBalance.snapshotTimestamp",
+            "displayName": "NetAvailable",
+            "rid": "ri.PoolBalance.netAvailable",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.PoolBalance.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.PoolBalance.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "roundIdentifier": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RoundIdentifier",
+            "rid": "ri.PoolBalance.roundIdentifier",
             "status": {
               "type": "active"
             },
@@ -1974,54 +2398,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "kyosaiMutualAidGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "kyosaiMutualAidGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.kyosai-mutual-aid-to-repository-anchor.KyosaiMember",
+          "objectTypeApiName": "KyosaiMember",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "kyosaiMutualAidDomainItems",
+          "cardinality": "MANY",
+          "displayName": "kyosaiMutualAidDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.kyosai-mutual-aid-to-canonical-parent.KyosaiMember",
+          "objectTypeApiName": "KyosaiMember",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiKyosai",
-    "description": "Ontology for the Kyosai (共済) mutual-aid pool domain covering solidarity contributions, pool accounting, payout drafts, and council-ratified disbursements with deny-by-default attestation gating.",
-    "displayName": "Kyosai Mutual-Aid Pool Ontology",
+    "description": "Domain ontology for a solidarity-based mutual-aid (kyosai) pool where members contribute according to a fixed schedule and payouts are ratified by council attestation, with deny-by-default gating enfo",
+    "displayName": "Kyosai Mutual-Aid Pool",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-kyosai-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

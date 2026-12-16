@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { PayoutDraft } from './PayoutDraft.js';
+import type { CouncilAttestation } from './CouncilAttestation.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,29 +17,39 @@ import type {
 
 export namespace MurakumoGate {
   export type PropertyKeys =
-    | 'cellIdentifier'
+    | 'canonicalTargetId'
+    | 'collectedAttestations'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
+    | 'evaluationTimestamp'
     | 'executionMode'
     | 'gateName'
-    | 'gatePassed'
     | 'governanceStatus'
-    | 'lastEvaluated'
+    | 'isPassed'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'requiredAttestations'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly payoutDrafts: PayoutDraft.ObjectSet;
+    readonly councilAttestationRecord: $SingleLinkAccessor<CouncilAttestation>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CellIdentifier'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly cellIdentifier: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CollectedAttestations'
+     */
+    readonly collectedAttestations: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -61,6 +71,12 @@ export namespace MurakumoGate {
     /**
      *   property status: active
      *
+     *   display name: 'EvaluationTimestamp'
+     */
+    readonly evaluationTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -73,21 +89,33 @@ export namespace MurakumoGate {
     /**
      *   property status: active
      *
-     *   display name: 'GatePassed'
-     */
-    readonly gatePassed: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastEvaluated'
+     *   display name: 'IsPassed'
      */
-    readonly lastEvaluated: $PropType['timestamp'] | undefined;
+    readonly isPassed: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RequiredAttestations'
+     */
+    readonly requiredAttestations: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +158,7 @@ export interface MurakumoGate extends $ObjectTypeDefinition {
     strictProps: MurakumoGate.StrictProps;
     requiredProps: 'entityId';
     apiName: 'MurakumoGate';
-    description: 'A deny-by-default gate record in the Murakumo boundary layer. Each gate evaluates whether attestation conditions are met before allowing any effect to proceed.';
+    description: 'A deny-by-default gate cell that evaluates whether all required attestations and conditions are satisfied before allowing any effect to be emitted.';
     displayName: 'Murakumo Gate';
     icon: {
       type: 'blueprint';
@@ -139,13 +167,13 @@ export interface MurakumoGate extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      payoutDrafts: $ObjectMetadata.Link<PayoutDraft, true>;
+      councilAttestationRecord: $ObjectMetadata.Link<CouncilAttestation, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,9 +182,15 @@ export interface MurakumoGate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CellIdentifier'
+       *   display name: 'CanonicalTargetId'
        */
-      cellIdentifier: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CollectedAttestations'
+       */
+      collectedAttestations: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -178,6 +212,12 @@ export interface MurakumoGate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EvaluationTimestamp'
+       */
+      evaluationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -190,21 +230,33 @@ export interface MurakumoGate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GatePassed'
-       */
-      gatePassed: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastEvaluated'
+       *   display name: 'IsPassed'
        */
-      lastEvaluated: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isPassed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RequiredAttestations'
+       */
+      requiredAttestations: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *

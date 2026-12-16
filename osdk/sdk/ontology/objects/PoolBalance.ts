@@ -17,23 +17,33 @@ import type {
 
 export namespace PoolBalance {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'lastUpdated'
+    | 'netAvailable'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'roundIdentifier'
-    | 'snapshotTimestamp'
     | 'totalCollected'
     | 'totalDisbursed'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly schedule: $SingleLinkAccessor<ContributionSchedule>;
+    readonly scheduleRecord: $SingleLinkAccessor<ContributionSchedule>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -67,15 +77,33 @@ export namespace PoolBalance {
     /**
      *   property status: active
      *
-     *   display name: 'RoundIdentifier'
+     *   display name: 'LastUpdated'
      */
-    readonly roundIdentifier: $PropType['string'] | undefined;
+    readonly lastUpdated: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SnapshotTimestamp'
+     *   display name: 'NetAvailable'
      */
-    readonly snapshotTimestamp: $PropType['timestamp'] | undefined;
+    readonly netAvailable: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RoundIdentifier'
+     */
+    readonly roundIdentifier: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +158,7 @@ export interface PoolBalance extends $ObjectTypeDefinition {
     strictProps: PoolBalance.StrictProps;
     requiredProps: 'entityId';
     apiName: 'PoolBalance';
-    description: "A snapshot of the mutual-aid pool's financial state at a given point in time, tracking collected contributions and disbursed payouts.";
+    description: 'Aggregate balance of the mutual-aid pool for a given round, reflecting collected contributions and pending or ratified payouts.';
     displayName: 'Pool Balance';
     icon: {
       type: 'blueprint';
@@ -139,18 +167,24 @@ export interface PoolBalance extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      schedule: $ObjectMetadata.Link<ContributionSchedule, false>;
+      scheduleRecord: $ObjectMetadata.Link<ContributionSchedule, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -184,15 +218,33 @@ export interface PoolBalance extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RoundIdentifier'
+       *   display name: 'LastUpdated'
        */
-      roundIdentifier: $PropertyDef<'string', 'nullable', 'single'>;
+      lastUpdated: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SnapshotTimestamp'
+       *   display name: 'NetAvailable'
        */
-      snapshotTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      netAvailable: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RoundIdentifier'
+       */
+      roundIdentifier: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

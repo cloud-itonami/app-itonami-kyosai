@@ -11,20 +11,20 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace ratifyPayoutDraft {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    attestationTimestamp: {
-      displayName: 'AttestationTimestamp';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
-    };
-    attestingMemberIds: {
-      displayName: 'AttestingMemberIds';
-      multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    draftTimestamp: {
+      displayName: 'DraftTimestamp';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
@@ -53,17 +53,41 @@ export namespace ratifyPayoutDraft {
       nullable: false;
       type: 'string';
     };
-    payoutDraftId: {
-      displayName: 'PayoutDraftId';
+    isRatified: {
+      displayName: 'IsRatified';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    requestedAmount: {
+      displayName: 'RequestedAmount';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
+    };
+    requestingMemberId: {
+      displayName: 'RequestingMemberId';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    ratifiedAmount: {
-      displayName: 'RatifiedAmount';
+    roundIdentifier: {
+      displayName: 'RoundIdentifier';
       multiplicity: false;
       nullable: true;
-      type: 'double';
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,14 +104,14 @@ export namespace ratifyPayoutDraft {
   };
 
   /**
-   * Records a council attestation on a payout draft. Only drafts with a valid council attestation may proceed to apply-ratified-payout.
+   * Records council ratification of a payout draft. Ratification is exclusively a council authority and cannot be triggered unilaterally.
    */
   export interface Params {
-    readonly attestationTimestamp: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly attestingMemberIds: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly draftTimestamp: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -97,9 +121,17 @@ export namespace ratifyPayoutDraft {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly payoutDraftId: ActionParam.PrimitiveType<'string'>;
+    readonly isRatified?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly ratifiedAmount?: ActionParam.PrimitiveType<'double'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly requestedAmount: ActionParam.PrimitiveType<'double'>;
+
+    readonly requestingMemberId: ActionParam.PrimitiveType<'string'>;
+
+    readonly roundIdentifier?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +141,7 @@ export namespace ratifyPayoutDraft {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Records a council attestation on a payout draft. Only drafts with a valid council attestation may proceed to apply-ratified-payout.
+     * Records council ratification of a payout draft. Ratification is exclusively a council authority and cannot be triggered unilaterally.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: ratifyPayoutDraft.Params,
@@ -124,31 +156,35 @@ export namespace ratifyPayoutDraft {
 }
 
 /**
- * Records a council attestation on a payout draft. Only drafts with a valid council attestation may proceed to apply-ratified-payout.
+ * Records council ratification of a payout draft. Ratification is exclusively a council authority and cannot be triggered unilaterally.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} attestationTimestamp
- * @param {ActionParam.PrimitiveType<"string">} attestingMemberIds
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"timestamp">} draftTimestamp
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} payoutDraftId
- * @param {ActionParam.PrimitiveType<"double">} [ratifiedAmount]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isRatified]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"double">} requestedAmount
+ * @param {ActionParam.PrimitiveType<"string">} requestingMemberId
+ * @param {ActionParam.PrimitiveType<"string">} [roundIdentifier]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface ratifyPayoutDraft extends ActionDefinition<ratifyPayoutDraft.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'ratifyPayoutDraft';
-    description: 'Records a council attestation on a payout draft. Only drafts with a valid council attestation may proceed to apply-ratified-payout.';
+    description: 'Records council ratification of a payout draft. Ratification is exclusively a council authority and cannot be triggered unilaterally.';
     displayName: 'Ratify Payout Draft';
     modifiedEntities: {
-      CouncilAttestation: {
+      PayoutDraft: {
         created: true;
         modified: false;
       };

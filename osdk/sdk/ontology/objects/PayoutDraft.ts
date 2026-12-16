@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { CouncilAttestation } from './CouncilAttestation.js';
-import type { MurakumoGate } from './MurakumoGate.js';
 import type { KyosaiMember } from './KyosaiMember.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -19,6 +18,7 @@ import type {
 
 export namespace PayoutDraft {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'draftTimestamp'
     | 'egressPermitted'
@@ -26,18 +26,26 @@ export namespace PayoutDraft {
     | 'executionMode'
     | 'governanceStatus'
     | 'isRatified'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'requestedAmount'
     | 'requestingMemberId'
+    | 'roundIdentifier'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
     readonly councilAttestations: CouncilAttestation.ObjectSet;
-    readonly member: $SingleLinkAccessor<KyosaiMember>;
-    readonly murakumoGate: $SingleLinkAccessor<MurakumoGate>;
+    readonly memberRecord: $SingleLinkAccessor<KyosaiMember>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -83,6 +91,18 @@ export namespace PayoutDraft {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'RequestedAmount'
      */
     readonly requestedAmount: $PropType['double'] | undefined;
@@ -92,6 +112,12 @@ export namespace PayoutDraft {
      *   display name: 'RequestingMemberId'
      */
     readonly requestingMemberId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RoundIdentifier'
+     */
+    readonly roundIdentifier: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -134,7 +160,7 @@ export interface PayoutDraft extends $ObjectTypeDefinition {
     strictProps: PayoutDraft.StrictProps;
     requiredProps: 'entityId';
     apiName: 'PayoutDraft';
-    description: 'A draft payout request created by the Kyosai domain layer. Drafts are non-adjudicating — they record a proposed disbursement but carry no authority to execute.';
+    description: 'A draft payout request that has been computed but not yet ratified. Kyosai only drafts payouts; ratification is exclusively a council authority.';
     displayName: 'Payout Draft';
     icon: {
       type: 'blueprint';
@@ -143,20 +169,25 @@ export interface PayoutDraft extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       councilAttestations: $ObjectMetadata.Link<CouncilAttestation, true>;
-      member: $ObjectMetadata.Link<KyosaiMember, false>;
-      murakumoGate: $ObjectMetadata.Link<MurakumoGate, false>;
+      memberRecord: $ObjectMetadata.Link<KyosaiMember, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -202,6 +233,18 @@ export interface PayoutDraft extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'RequestedAmount'
        */
       requestedAmount: $PropertyDef<'double', 'nullable', 'single'>;
@@ -211,6 +254,12 @@ export interface PayoutDraft extends $ObjectTypeDefinition {
        *   display name: 'RequestingMemberId'
        */
       requestingMemberId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RoundIdentifier'
+       */
+      roundIdentifier: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -11,22 +11,22 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace validateContribution {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    effectiveFrom: {
-      displayName: 'EffectiveFrom';
+    effectiveDate: {
+      displayName: 'EffectiveDate';
       multiplicity: false;
       nullable: false;
-      type: 'timestamp';
-    };
-    effectiveTo: {
-      displayName: 'EffectiveTo';
-      multiplicity: false;
-      nullable: true;
       type: 'timestamp';
     };
     egressPermitted: {
@@ -51,6 +51,24 @@ export namespace validateContribution {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    isLocked: {
+      displayName: 'IsLocked';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     roundIdentifier: {
@@ -80,14 +98,14 @@ export namespace validateContribution {
   };
 
   /**
-   * Validates that a member's contribution exactly matches the schedule amount for the current round. Rejects both overpayment and underpayment per the solidarity invariant.
+   * Validates that a member's contribution exactly matches the scheduled amount for the round. Rejects both overpayment and underpayment — no risk pricing is permitted.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly effectiveFrom: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly effectiveTo?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly effectiveDate: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -96,6 +114,12 @@ export namespace validateContribution {
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
+
+    readonly isLocked?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly roundIdentifier: ActionParam.PrimitiveType<'string'>;
 
@@ -109,7 +133,7 @@ export namespace validateContribution {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Validates that a member's contribution exactly matches the schedule amount for the current round. Rejects both overpayment and underpayment per the solidarity invariant.
+     * Validates that a member's contribution exactly matches the scheduled amount for the round. Rejects both overpayment and underpayment — no risk pricing is permitted.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: validateContribution.Params,
@@ -124,19 +148,22 @@ export namespace validateContribution {
 }
 
 /**
- * Validates that a member's contribution exactly matches the schedule amount for the current round. Rejects both overpayment and underpayment per the solidarity invariant.
+ * Validates that a member's contribution exactly matches the scheduled amount for the round. Rejects both overpayment and underpayment — no risk pricing is permitted.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"timestamp">} effectiveFrom
- * @param {ActionParam.PrimitiveType<"timestamp">} [effectiveTo]
+ * @param {ActionParam.PrimitiveType<"timestamp">} effectiveDate
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"boolean">} [isLocked]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} roundIdentifier
  * @param {ActionParam.PrimitiveType<"double">} scheduledAmount
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
@@ -145,7 +172,7 @@ export namespace validateContribution {
 export interface validateContribution extends ActionDefinition<validateContribution.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'validateContribution';
-    description: "Validates that a member's contribution exactly matches the schedule amount for the current round. Rejects both overpayment and underpayment per the solidarity invariant.";
+    description: "Validates that a member's contribution exactly matches the scheduled amount for the round. Rejects both overpayment and underpayment — no risk pricing is permitted.";
     displayName: 'Validate Contribution';
     modifiedEntities: {
       ContributionSchedule: {
